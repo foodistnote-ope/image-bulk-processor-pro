@@ -448,7 +448,8 @@
         <div id="drop-zone">
             <p class="dz-main">ここに画像をドラッグ＆ドロップ、またはクリックして選択</p>
             <p class="dz-sub" id="dz-sub-text">変換設定: 横幅1200px | 150KB以下 | JPG形式</p>
-            <input type="file" id="file-input" multiple accept="image/*">
+            <p class="dz-sub" style="margin-top: 8px; color: var(--accent); font-weight: 500;">※ PNG / WebP / TIF も自動でJPGに変換されます</p>
+            <input type="file" id="file-input" multiple accept="image/*, .tif, .tiff">
         </div>
         <div id="selected-info"></div>
 
@@ -516,6 +517,7 @@
 
     </div><!-- /container -->
 
+    <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
     <script>
@@ -548,7 +550,10 @@
         dropZone.addEventListener('drop', e => {
             e.preventDefault();
             dropZone.classList.remove('drag-over');
-            setFiles([...e.dataTransfer.files].filter(f => f.type.startsWith('image/')));
+            setFiles([...e.dataTransfer.files].filter(f => {
+                const ext = f.name.split('.').pop().toLowerCase();
+                return f.type.startsWith('image/') || ext === 'tif' || ext === 'tiff';
+            }));
         });
         fileInput.addEventListener('change', () => setFiles([...fileInput.files]));
 
@@ -612,7 +617,31 @@
 
         // ===== Core Image Processing =====
         function loadImage(file) {
-            return new Promise((resolve, reject) => {
+            return new Promise(async (resolve, reject) => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (ext === 'tif' || ext === 'tiff') {
+                    try {
+                        const buffer = await file.arrayBuffer();
+                        const ifds = UTIF.decode(buffer);
+                        UTIF.decodeImage(buffer, ifds[0]);
+                        const rgba = UTIF.toRGBA8(ifds[0]);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = ifds[0].width;
+                        canvas.height = ifds[0].height;
+                        const ctx = canvas.getContext('2d');
+                        const imageData = new ImageData(new Uint8ClampedArray(rgba), canvas.width, canvas.height);
+                        ctx.putImageData(imageData, 0, 0);
+                        
+                        const img = new Image();
+                        img.onload = () => resolve(img);
+                        img.onerror = reject;
+                        img.src = canvas.toDataURL('image/png');
+                        return;
+                    } catch (e) {
+                        return reject(e);
+                    }
+                }
+
                 const url = URL.createObjectURL(file);
                 const img = new Image();
                 img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
