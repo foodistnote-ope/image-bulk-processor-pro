@@ -469,9 +469,10 @@ const server = http.createServer((req, res) => {
       return handleWpUpload(req, res, clientIp);
     }
 
-    // 静的ファイル配信（完全許可リスト方式: index.html のみ許可、他はすべて404）
+    // 静的ファイル配信（完全許可リスト方式: HTML のみ許可、他はすべて404）
     if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-      const indexPath = path.join(__dirname, 'index.html');
+      const htmlFile = fs.existsSync(path.join(__dirname, 'template.html')) ? 'template.html' : 'index.html';
+      const indexPath = path.join(__dirname, htmlFile);
       fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) {
           res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
