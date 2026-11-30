@@ -1,0 +1,13 @@
+{
+  "name": "image-bulk-processor-pro",
+  "version": "1.0.0",
+  "description": "画像一括リサイズ・WordPress直接送信ツール",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
