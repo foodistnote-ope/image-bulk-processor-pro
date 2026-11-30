@@ -1,0 +1,7 @@
+# コンテナイメージに含めないファイル
+.env
+.env.*
+.git
+.gitignore
+*.log
+README.md
