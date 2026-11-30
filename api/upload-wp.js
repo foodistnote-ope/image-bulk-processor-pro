@@ -31,14 +31,46 @@ module.exports = async function handler(req, res) {
   const WP_URL = (process.env.WP_URL || '').trim().replace(/\/$/, '');
   const WP_USER = (process.env.WP_USER || '').trim();
   const WP_APP_PASSWORD = (process.env.WP_APP_PASSWORD || '').trim();
+  const AUTH_USER = (process.env.AUTH_USER || '').trim();
+  const AUTH_PASS = (process.env.AUTH_PASS || '').trim();
 
-  if (!WP_URL || !WP_USER || !WP_APP_PASSWORD) {
-    console.error('[WP_CONFIG_ERR] Vercelの環境変数（WP_URL / WP_USER / WP_APP_PASSWORD）が設定されていません');
+  if (!WP_URL || !WP_USER || !WP_APP_PASSWORD || !AUTH_USER || !AUTH_PASS) {
+    console.error('[WP_CONFIG_ERR] Vercelの環境変数（WP_URL / WP_USER / WP_APP_PASSWORD / AUTH_USER / AUTH_PASS）が設定されていません');
     res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-    return res.end(JSON.stringify({ error: 'サーバーのWordPress接続設定が完了していません。VercelのEnvironment Variablesをご確認ください。' }));
+    return res.end(JSON.stringify({ error: 'サーバーの設定が完了していません。VercelのEnvironment Variablesをご確認ください。' }));
   }
 
-  // 2. 独自ヘッダー検証（CSRF防止）
+  // 2. Basic 認証チェック（API直接呼び出しの不正通信を防止）
+  const authHeader = req.headers['authorization'] || '';
+  let authValid = false;
+  if (authHeader.startsWith('Basic ')) {
+    try {
+      const creds = Buffer.from(authHeader.slice(6), 'base64').toString('utf8');
+      const colonIdx = creds.indexOf(':');
+      if (colonIdx !== -1) {
+        const u = creds.slice(0, colonIdx);
+        const p = creds.slice(colonIdx + 1);
+        const bufA = Buffer.from(u, 'utf8');
+        const bufB = Buffer.from(AUTH_USER, 'utf8');
+        const bufC = Buffer.from(p, 'utf8');
+        const bufD = Buffer.from(AUTH_PASS, 'utf8');
+        if (bufA.length === bufB.length && bufC.length === bufD.length) {
+          if (crypto.timingSafeEqual(bufA, bufB) && crypto.timingSafeEqual(bufC, bufD)) {
+            authValid = true;
+          }
+        }
+      }
+    } catch {}
+  }
+  if (!authValid) {
+    res.writeHead(401, {
+      'WWW-Authenticate': 'Basic realm="Image Bulk Processor - Staff Only"',
+      'Content-Type': 'application/json; charset=utf-8'
+    });
+    return res.end(JSON.stringify({ error: '401 Unauthorized: 認証が必要です。' }));
+  }
+
+  // 3. 独自ヘッダー検証（CSRF防止）
   if (req.headers['x-requested-with'] !== 'XMLHttpRequest') {
     res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify({ error: '不正なリクエストヘッダーです。' }));
