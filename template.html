@@ -41,19 +41,19 @@
             color: var(--text);
             font-family: 'Segoe UI', 'Hiragino Sans', system-ui, sans-serif;
             min-height: 100vh;
-            padding: 36px 16px 60px;
+            padding: 20px 16px 48px;
         }
 
         .container {
-            max-width: 760px;
+            max-width: 980px;
             margin: 0 auto;
         }
 
         h1 {
-            font-size: 1.75rem;
+            font-size: 1.5rem;
             font-weight: 800;
             color: var(--accent);
-            margin-bottom: 24px;
+            margin-bottom: 14px;
             text-align: center;
         }
 
@@ -81,12 +81,12 @@
         #drop-zone {
             border: 2px dashed var(--border);
             border-radius: var(--radius);
-            padding: 44px 24px;
+            padding: 22px 20px;
             text-align: center;
             cursor: pointer;
             background: var(--surface);
             transition: border-color 0.2s, background 0.2s;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
         }
 
         #drop-zone:hover,
@@ -96,13 +96,14 @@
         }
 
         #drop-zone .dz-main {
-            font-size: 1.05rem;
+            font-size: 0.98rem;
+            font-weight: 600;
             color: var(--muted);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         #drop-zone .dz-sub {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: #a0a5bb;
         }
 
@@ -114,19 +115,22 @@
             font-size: 0.85rem;
             color: var(--accent);
             font-weight: 600;
-            margin-top: 10px;
-            min-height: 20px;
+            margin-bottom: 10px;
             text-align: center;
+        }
+
+        #selected-info:empty {
+            display: none;
         }
 
         /* ---- Section label ---- */
         .section-label {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             color: var(--muted);
             letter-spacing: 0.07em;
             text-transform: uppercase;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         /* ---- Resize Options ---- */
@@ -134,27 +138,28 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 18px 20px;
-            margin-bottom: 20px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
         }
 
         .radio-group {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
         }
 
         .radio-option {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             cursor: pointer;
-            padding: 10px 14px;
+            padding: 8px 12px;
             border-radius: 10px;
             border: 1.5px solid var(--border);
             background: var(--bg);
             transition: border-color 0.15s, background 0.15s;
             user-select: none;
+            position: relative;
         }
 
         .radio-option:hover {
@@ -168,8 +173,8 @@
         }
 
         .radio-circle {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             border: 2px solid var(--border);
             flex-shrink: 0;
@@ -185,8 +190,8 @@
 
         .radio-circle::after {
             content: '';
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             background: var(--accent);
             opacity: 0;
@@ -198,9 +203,24 @@
         }
 
         .radio-text {
-            font-size: 0.92rem;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.28;
+            min-width: 0;
+        }
+
+        .radio-main {
+            font-size: 0.88rem;
             color: var(--text);
-            font-weight: 500;
+            font-weight: 700;
+        }
+
+        .radio-sub {
+            font-size: 0.72rem;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .radio-option input[type="radio"] {
@@ -212,12 +232,25 @@
         /* Custom width input */
         #custom-width-wrap {
             display: none;
-            margin-top: 10px;
-            padding: 10px 14px;
+            grid-column: 1 / -1;
+            margin-top: 2px;
+            padding: 8px 14px;
             background: var(--accent-bg);
             border-radius: 10px;
             align-items: center;
             gap: 10px;
+        }
+
+        @media (max-width: 780px) {
+            .radio-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .radio-group {
+                grid-template-columns: 1fr;
+            }
         }
 
         #custom-width-wrap.visible {
@@ -351,13 +384,13 @@
 
         .result-item {
             display: grid;
-            grid-template-columns: 24px 50px 1fr auto auto;
+            grid-template-columns: 24px 72px 1fr auto;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
             background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 10px 14px;
+            padding: 12px 14px;
             transition: border-color 0.15s;
         }
 
@@ -371,38 +404,107 @@
             cursor: pointer;
         }
 
-        .thumb {
-            width: 50px;
-            height: 40px;
-            object-fit: cover;
+        .thumb-wrap {
+            position: relative;
+            width: 72px;
+            height: 56px;
+            padding: 0;
+            border: 1px solid var(--border);
             border-radius: 6px;
-            background: var(--border);
+            background: #e6e8f2;
+            overflow: hidden;
             flex-shrink: 0;
+            cursor: zoom-in;
+            display: block;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .thumb-wrap:hover {
+            border-color: var(--accent);
+            transform: scale(1.03);
+        }
+
+        .thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .thumb-zoom-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.36);
+            color: #ffffff;
+            opacity: 0;
+            transition: opacity 0.15s;
+            pointer-events: none;
+        }
+
+        .thumb-wrap:hover .thumb-zoom-hint {
+            opacity: 1;
         }
 
         .file-info {
             min-width: 0;
         }
 
+        .file-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
         .file-name {
-            font-size: 0.85rem;
+            font-size: 0.86rem;
             font-weight: 600;
             color: var(--text);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .edit-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 7px;
+            border-radius: 99px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: var(--accent-bg);
+            color: var(--accent);
+            white-space: nowrap;
         }
 
         .file-meta {
-            font-size: 0.73rem;
+            font-size: 0.74rem;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .meta-sep {
+            color: var(--border);
+            user-select: none;
+        }
+
+        .meta-after {
+            color: var(--text);
+            font-weight: 700;
         }
 
         .size-badge {
-            font-size: 0.72rem;
+            font-size: 0.71rem;
             font-weight: 700;
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 99px;
             white-space: nowrap;
             flex-shrink: 0;
@@ -421,20 +523,67 @@
         .item-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
             flex-shrink: 0;
+        }
+
+        .action-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border);
+            margin: 0 2px;
+        }
+
+        .edit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.13s, border-color 0.13s, color 0.13s;
+        }
+
+        .edit-btn:hover:not(:disabled) {
+            background: var(--accent-bg);
+            border-color: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .edit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .edit-btn.undo-btn {
+            color: var(--muted);
+            border-style: dashed;
+        }
+
+        .edit-btn.undo-btn:hover:not(:disabled) {
+            color: var(--danger);
+            border-color: #e6a8a2;
+            background: #fdf2f2;
         }
 
         .dl-btn {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 6px 12px;
+            gap: 4px;
+            padding: 6px 10px;
             background: white;
             border: 1.5px solid var(--accent-light);
             border-radius: 8px;
             color: var(--accent);
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -448,13 +597,13 @@
         .wp-item-btn {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 6px 12px;
+            gap: 4px;
+            padding: 6px 10px;
             background: white;
             border: 1.5px solid var(--wp-color);
             border-radius: 8px;
             color: var(--wp-color);
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -503,6 +652,26 @@
             color: var(--danger);
         }
 
+        @media (max-width: 780px) {
+            .result-item {
+                grid-template-columns: 24px 64px 1fr;
+                grid-template-rows: auto auto;
+            }
+
+            .thumb-wrap {
+                width: 64px;
+                height: 52px;
+            }
+
+            .item-actions {
+                grid-column: 1 / -1;
+                justify-content: flex-end;
+                margin-top: 4px;
+                padding-top: 8px;
+                border-top: 1px dashed var(--border);
+            }
+        }
+
         @media (max-width: 650px) {
             h1 {
                 font-size: 1.35rem;
@@ -513,20 +682,226 @@
                 align-items: stretch;
             }
 
-            .result-item {
-                grid-template-columns: 24px 44px 1fr;
-                grid-template-rows: auto auto;
+            .action-divider {
+                display: none;
             }
+        }
 
-            .size-badge {
-                grid-column: 3;
-            }
+        /* ---- Crop & Rotate Modal ---- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
 
-            .item-actions {
-                grid-column: 1 / -1;
-                justify-content: flex-end;
-                margin-top: 6px;
-            }
+        .modal[hidden] {
+            display: none !important;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .modal-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .modal-close-btn:hover {
+            background: #e2e5f4;
+            color: var(--text);
+        }
+
+        .modal-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.82rem;
+        }
+
+        .toolbar-label {
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .ratio-btn {
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.13s, border-color 0.13s, color 0.13s;
+        }
+
+        .ratio-btn:hover {
+            border-color: var(--accent-light);
+            background: var(--accent-bg);
+        }
+
+        .ratio-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .toolbar-sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+            margin: 0 4px;
+        }
+
+        .modal-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1.5px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.13s, border-color 0.13s, color 0.13s;
+        }
+
+        .modal-tool-btn:hover {
+            border-color: var(--accent-light);
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+
+        .crop-hint {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+
+        .crop-area-wrap {
+            padding: 20px;
+            background: #141625;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            flex: 1;
+            min-height: 300px;
+        }
+
+        #crop-canvas {
+            display: block;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+            user-select: none;
+            touch-action: none;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .crop-size-info {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .modal-footer-btns {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .modal-cancel-btn {
+            padding: 8px 16px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .modal-cancel-btn:hover {
+            background: #eceef7;
+            color: var(--text);
+        }
+
+        .modal-apply-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border: none;
+            background: var(--accent);
+            color: #ffffff;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, box-shadow 0.15s;
+        }
+
+        .modal-apply-btn:hover {
+            background: #4848c4;
+            box-shadow: 0 3px 10px rgba(91, 91, 214, 0.3);
         }
 
         /* ---- Reset Button ---- */
@@ -552,6 +927,269 @@
             background: #f0f0fc;
             color: var(--accent);
         }
+
+        /* ---- File Size Limit Options ---- */
+        .limit-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .limit-desc {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: -4px;
+            margin-bottom: 8px;
+        }
+
+        .limit-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .limit-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: var(--bg);
+            transition: border-color 0.15s, background 0.15s;
+            user-select: none;
+            position: relative;
+        }
+
+        .limit-option:hover {
+            border-color: var(--accent-light);
+            background: var(--accent-bg);
+        }
+
+        .limit-option.selected {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+        }
+
+        .limit-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .limit-option.selected .radio-circle {
+            border-color: var(--accent);
+        }
+
+        .limit-option.selected .radio-circle::after {
+            opacity: 1;
+        }
+
+        .limit-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+
+        .limit-main {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .limit-sub {
+            font-size: 0.74rem;
+            color: var(--muted);
+        }
+
+        .item-limit-select {
+            padding: 5px 8px;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.13s, background 0.13s, color 0.13s;
+        }
+
+        .item-limit-select:hover,
+        .item-limit-select:focus {
+            border-color: var(--accent-light);
+        }
+
+        .item-limit-select.is-custom {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+
+        @media (max-width: 650px) {
+            .limit-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ---- Compare Preview Modal ---- */
+        .compare-modal-content {
+            max-width: 1120px;
+            height: 88vh;
+        }
+
+        .compare-filename {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-left: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 420px;
+        }
+
+        .compare-mode-btn,
+        .compare-limit-btn {
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.13s, border-color 0.13s, color 0.13s;
+        }
+
+        .compare-mode-btn:hover,
+        .compare-limit-btn:hover {
+            border-color: var(--accent-light);
+            background: var(--accent-bg);
+        }
+
+        .compare-mode-btn.active,
+        .compare-limit-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 14px;
+            background: #141625;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .compare-pane {
+            display: flex;
+            flex-direction: column;
+            background: #1e2136;
+            border: 1px solid #2e3352;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .compare-pane-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #252942;
+            border-bottom: 1px solid #343959;
+            color: #e6e8f4;
+            font-size: 0.78rem;
+        }
+
+        .compare-pane-title {
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .compare-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 99px;
+        }
+
+        .compare-pill.before {
+            background: rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+        }
+
+        .compare-pill.after {
+            background: rgba(91, 91, 214, 0.35);
+            color: #c7d2fe;
+        }
+
+        .compare-pane-meta {
+            font-size: 0.74rem;
+            color: #aeb6d6;
+        }
+
+        .compare-img-wrap {
+            flex: 1;
+            min-height: 0;
+            background: #0f111d;
+            position: relative;
+        }
+
+        .compare-img-wrap.mode-fit {
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .compare-img-wrap.mode-fit img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain;
+            display: block;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .compare-img-wrap.mode-100 {
+            overflow: auto;
+            display: block;
+            padding: 0;
+        }
+
+        .compare-img-wrap.mode-100 img {
+            max-width: none;
+            max-height: none;
+            display: block;
+        }
+
+        @media (max-width: 780px) {
+            .compare-modal-content {
+                height: 92vh;
+            }
+
+            .compare-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+
+            .compare-filename {
+                display: none;
+            }
+        }
     </style>
 </head>
 
@@ -563,51 +1201,69 @@
         <!-- Drop Zone -->
         <div id="drop-zone">
             <p class="dz-main">ここに画像をドラッグ＆ドロップ、またはクリックして選択</p>
-            <p class="dz-sub" id="dz-sub-text">変換設定: 横幅1200px | 150KB以下 | JPG形式</p>
+            <p class="dz-sub" id="dz-sub-text">変換設定: 横幅1200px | 100KB以下 | JPG形式</p>
             <p class="dz-sub" style="margin-top: 8px; color: var(--accent); font-weight: 500;">※ PNG / WebP / TIFF も自動で最適化JPEGに変換されます</p>
             <input type="file" id="file-input" multiple accept="image/*, .tif, .tiff">
         </div>
         <div id="selected-info"></div>
 
         <!-- Resize Options -->
-        <div class="resize-card" style="margin-top:18px;">
+        <div class="resize-card">
             <div class="section-label">リサイズ設定</div>
             <div class="radio-group" id="resize-group">
 
                 <label class="radio-option selected" data-value="1200">
                     <input type="radio" name="resize" value="1200" checked>
                     <div class="radio-circle"></div>
-                    <span class="radio-text">横幅 1200px（OGP・高画質向け）</span>
+                    <span class="radio-text">
+                        <span class="radio-main">横幅 1200px</span>
+                        <span class="radio-sub">OGP・高画質向け</span>
+                    </span>
                 </label>
 
                 <label class="radio-option" data-value="1080">
                     <input type="radio" name="resize" value="1080">
                     <div class="radio-circle"></div>
-                    <span class="radio-text">横幅 1080px（Instagram等SNS標準）</span>
+                    <span class="radio-text">
+                        <span class="radio-main">横幅 1080px</span>
+                        <span class="radio-sub">Instagram等SNS標準</span>
+                    </span>
                 </label>
 
                 <label class="radio-option" data-value="1024">
                     <input type="radio" name="resize" value="1024">
                     <div class="radio-circle"></div>
-                    <span class="radio-text">横幅 1024px（PC・タブレット標準）</span>
+                    <span class="radio-text">
+                        <span class="radio-main">横幅 1024px</span>
+                        <span class="radio-sub">PC・タブレット標準</span>
+                    </span>
                 </label>
 
                 <label class="radio-option" data-value="800">
                     <input type="radio" name="resize" value="800">
                     <div class="radio-circle"></div>
-                    <span class="radio-text">横幅 800px（ブログ記事・汎用）</span>
+                    <span class="radio-text">
+                        <span class="radio-main">横幅 800px</span>
+                        <span class="radio-sub">ブログ記事・汎用</span>
+                    </span>
                 </label>
 
                 <label class="radio-option" data-value="640">
                     <input type="radio" name="resize" value="640">
                     <div class="radio-circle"></div>
-                    <span class="radio-text">横幅 640px（スマホ向け・軽量化）</span>
+                    <span class="radio-text">
+                        <span class="radio-main">横幅 640px</span>
+                        <span class="radio-sub">スマホ向け・軽量化</span>
+                    </span>
                 </label>
 
                 <label class="radio-option" data-value="custom">
                     <input type="radio" name="resize" value="custom">
                     <div class="radio-circle"></div>
-                    <span class="radio-text">横幅を自由指定</span>
+                    <span class="radio-text">
+                        <span class="radio-main">横幅を自由指定</span>
+                        <span class="radio-sub">任意のpxを入力</span>
+                    </span>
                 </label>
 
                 <div id="custom-width-wrap">
@@ -616,6 +1272,42 @@
                     <span>px</span>
                 </div>
 
+            </div>
+
+            <!-- 容量上限設定 -->
+            <div class="limit-section">
+                <div class="section-label">容量上限設定</div>
+                <p class="limit-desc">画像が粗く見える場合は、容量の上限を上げると画質が綺麗に保たれます（各画像ごとの個別変更も可能です）</p>
+                <div class="limit-group" id="limit-group">
+
+                    <label class="limit-option selected" data-limit="100">
+                        <input type="radio" name="sizeLimit" value="100" checked>
+                        <div class="radio-circle"></div>
+                        <span class="limit-text">
+                            <span class="limit-main">100KB以下</span>
+                            <span class="limit-sub">軽量・推奨</span>
+                        </span>
+                    </label>
+
+                    <label class="limit-option" data-limit="150">
+                        <input type="radio" name="sizeLimit" value="150">
+                        <div class="radio-circle"></div>
+                        <span class="limit-text">
+                            <span class="limit-main">150KB以下</span>
+                            <span class="limit-sub">標準・許容</span>
+                        </span>
+                    </label>
+
+                    <label class="limit-option" data-limit="300">
+                        <input type="radio" name="sizeLimit" value="300">
+                        <div class="radio-circle"></div>
+                        <span class="limit-text">
+                            <span class="limit-main">300KB以下</span>
+                            <span class="limit-sub">高画質・特例</span>
+                        </span>
+                    </label>
+
+                </div>
             </div>
         </div>
 
@@ -649,6 +1341,109 @@
 
     </div><!-- /container -->
 
+    <!-- トリミング・回転モーダル -->
+    <div id="crop-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="crop-modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="crop-modal-title">
+                    <svg class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"></path><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"></path></svg>
+                    <span>画像のトリミング・回転</span>
+                </h3>
+                <button id="crop-close" class="modal-close-btn" type="button" aria-label="閉じる">
+                    <svg class="icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-toolbar">
+                <span class="toolbar-label">比率:</span>
+                <button type="button" class="ratio-btn active" data-ratio="free">自由</button>
+                <button type="button" class="ratio-btn" data-ratio="1:1">1:1（正方形）</button>
+                <button type="button" class="ratio-btn" data-ratio="16:9">16:9（横長）</button>
+                <button type="button" class="ratio-btn" data-ratio="4:3">4:3</button>
+                <span class="toolbar-sep" aria-hidden="true"></span>
+                <button type="button" id="crop-rotate-btn" class="modal-tool-btn" title="時計回りに90度回転します">
+                    <svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                    <span>90°回転</span>
+                </button>
+                <button type="button" id="crop-reset-box-btn" class="modal-tool-btn" title="切り抜き枠を画像全体に戻します">
+                    <span>全体選択</span>
+                </button>
+                <span class="crop-hint">上下左右・四隅のハンドルをドラッグして範囲を調整</span>
+            </div>
+            <div class="crop-area-wrap">
+                <canvas id="crop-canvas"></canvas>
+            </div>
+            <div class="modal-footer">
+                <span id="crop-size-info" class="crop-size-info">切り抜き範囲: -</span>
+                <div class="modal-footer-btns">
+                    <button id="crop-cancel" type="button" class="modal-cancel-btn">キャンセル</button>
+                    <button id="crop-apply" type="button" class="modal-apply-btn">
+                        <svg class="icon" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span>変更を適用</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 画質比較プレビューモーダル（最適化前 vs 最適化後） -->
+    <div id="compare-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+        <div class="modal-content compare-modal-content">
+            <div class="modal-header">
+                <h3 id="compare-modal-title">
+                    <svg class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                    <span>画質の比較（最適化前 vs 最適化後）</span>
+                    <span id="compare-filename" class="compare-filename"></span>
+                </h3>
+                <button id="compare-close" class="modal-close-btn" type="button" aria-label="閉じる">
+                    <svg class="icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-toolbar">
+                <span class="toolbar-label">表示:</span>
+                <button type="button" class="compare-mode-btn active" data-mode="fit">画面に合わせる</button>
+                <button type="button" class="compare-mode-btn" data-mode="100">100%原寸大</button>
+                <span class="toolbar-sep" aria-hidden="true"></span>
+                <span class="toolbar-label">容量上限:</span>
+                <button type="button" class="compare-limit-btn" data-limit="100">100KB以下</button>
+                <button type="button" class="compare-limit-btn" data-limit="150">150KB以下</button>
+                <button type="button" class="compare-limit-btn" data-limit="300">300KB以下</button>
+                <span class="crop-hint">100%表示時は左右のスクロールが連動します</span>
+            </div>
+            <div class="compare-grid">
+                <div class="compare-pane">
+                    <div class="compare-pane-head">
+                        <span class="compare-pane-title">
+                            <span class="compare-pill before">最適化前</span>
+                            <span>元の画質</span>
+                        </span>
+                        <span id="compare-before-meta" class="compare-pane-meta">-</span>
+                    </div>
+                    <div id="compare-before-wrap" class="compare-img-wrap mode-fit">
+                        <img id="compare-before-img" alt="最適化前の画像">
+                    </div>
+                </div>
+                <div class="compare-pane">
+                    <div class="compare-pane-head">
+                        <span class="compare-pane-title">
+                            <span class="compare-pill after">最適化後</span>
+                            <span>JPEG変換後</span>
+                        </span>
+                        <span id="compare-after-meta" class="compare-pane-meta">-</span>
+                    </div>
+                    <div id="compare-after-wrap" class="compare-img-wrap mode-fit">
+                        <img id="compare-after-img" alt="最適化後の画像">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="compare-summary" class="crop-size-info">-</span>
+                <div class="modal-footer-btns">
+                    <button id="compare-close-btn" type="button" class="modal-apply-btn">閉じる</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 外部CDNライブラリ (正確なSRIハッシュにより改ざんを防止) -->
     <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"
         integrity="sha384-RyBmXHdfZ/Uon+ud+/AqSyWpUWnKYt2tkRG/P4gWoRUGDU+qIAV3tGBPNlYTBZEF"
@@ -662,10 +1457,14 @@
     <script>
         'use strict';
 
-        // ===== SVG Icons Definition =====
+        // ===== SVGアイコン定義（絵文字は使用せずSVGで統一） =====
         const ICONS = {
             download: '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
             upload: '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>',
+            compare: '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>',
+            crop: '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"></path><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"></path></svg>',
+            rotate: '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>',
+            undo: '<svg class="icon" viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>',
             check: '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
             link: '<svg class="icon" viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
             error: '<svg class="icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
@@ -680,21 +1479,64 @@
         const resultList = document.getElementById('result-list');
         const zipBtn = document.getElementById('zip-btn');
         const wpBulkBtn = document.getElementById('wp-bulk-btn');
-        const wpBulkBtnText = document.getElementById('wp-bulk-btn-text');
         const selectAllCheck = document.getElementById('select-all-check');
         const customWrap = document.getElementById('custom-width-wrap');
         const customWidthInput = document.getElementById('custom-width');
 
-        const TARGET_KB = 100; // 目標容量
-        const HARD_LIMIT_KB = 150; // 上限容量
+        // トリミングモーダル関連の要素
+        const cropModal = document.getElementById('crop-modal');
+        const cropCanvas = document.getElementById('crop-canvas');
+        const cropCtx = cropCanvas.getContext('2d');
+        const cropSizeInfo = document.getElementById('crop-size-info');
+        const cropCloseBtn = document.getElementById('crop-close');
+        const cropCancelBtn = document.getElementById('crop-cancel');
+        const cropApplyBtn = document.getElementById('crop-apply');
+        const cropRotateBtn = document.getElementById('crop-rotate-btn');
+        const cropResetBoxBtn = document.getElementById('crop-reset-box-btn');
+        const ratioBtns = document.querySelectorAll('.ratio-btn');
+
+        // 比較プレビューモーダル関連の要素
+        const compareModal = document.getElementById('compare-modal');
+        const compareFilename = document.getElementById('compare-filename');
+        const compareCloseBtn = document.getElementById('compare-close');
+        const compareCloseFooterBtn = document.getElementById('compare-close-btn');
+        const compareBeforeWrap = document.getElementById('compare-before-wrap');
+        const compareAfterWrap = document.getElementById('compare-after-wrap');
+        const compareBeforeImg = document.getElementById('compare-before-img');
+        const compareAfterImg = document.getElementById('compare-after-img');
+        const compareBeforeMeta = document.getElementById('compare-before-meta');
+        const compareAfterMeta = document.getElementById('compare-after-meta');
+        const compareSummary = document.getElementById('compare-summary');
+        const compareModeBtns = document.querySelectorAll('.compare-mode-btn');
+        const compareLimitBtns = document.querySelectorAll('.compare-limit-btn');
+
+        const DEFAULT_LIMIT_KB = 100; // 初期の容量上限（KB）
         const MIN_QUALITY = 0.5;
         const EMERGENCY_QUALITY = 0.1;
         const QUALITY_STEP = 0.05;
 
         let selectedFiles = [];
         let processedItems = [];
+        let customWidthTimer = null;
 
-        // ===== Drag & Drop =====
+        // 比較プレビュー用の状態変数
+        let activeCompareIdx = -1;
+        let compareBeforeUrl = null;
+        let compareViewMode = 'fit'; // 'fit' または '100'
+        let isSyncingCompareScroll = false;
+
+        // トリミング操作用の状態変数
+        let activeCropIdx = -1;
+        let modalWorkingCanvas = null; // モーダル内で回転などを試す一時キャンバス
+        let modalRotatedInSession = false; // モーダル内で回転が行われたかどうか
+        let cropRatio = 'free';
+        let cropBox = null; // { x, y, w, h }（表示キャンバス上の座標）
+        let cropScale = 1;
+        let dragHandle = null;
+        let dragStart = null;
+        let origBoxAtDrag = null;
+
+        // ===== ドラッグ＆ドロップ =====
         dropZone.addEventListener('click', () => fileInput.click());
         dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
         dropZone.addEventListener('dragleave', e => { if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-over'); });
@@ -708,12 +1550,21 @@
         });
         fileInput.addEventListener('change', () => setFiles([...fileInput.files]));
 
+        function revokeAllObjectUrls() {
+            processedItems.forEach(item => {
+                if (item && item.url) {
+                    URL.revokeObjectURL(item.url);
+                }
+            });
+        }
+
         function setFiles(files) {
             selectedFiles = files;
             if (files.length === 0) {
                 selInfo.textContent = '';
                 return;
             }
+            revokeAllObjectUrls();
             selInfo.textContent = '';
             resultsSec.style.display = 'none';
             resultList.innerHTML = '';
@@ -721,7 +1572,7 @@
             startProcessing();
         }
 
-        // ===== Custom Radio Buttons =====
+        // ===== リサイズ設定ラジオボタン =====
         const radioOptions = document.querySelectorAll('.radio-option');
         radioOptions.forEach(option => {
             option.addEventListener('click', () => {
@@ -737,13 +1588,58 @@
                 } else {
                     customWrap.classList.remove('visible');
                 }
-                updateDzHint(val);
+                updateDzHint();
+
+                // すでに画像が読み込まれていれば、編集状態（トリミング・回転）を保ったまま新しい横幅で再変換する
+                if (processedItems.length > 0) {
+                    reprocessAllItems();
+                }
             });
         });
 
-        function updateDzHint(val) {
-            let label = val === 'custom' ? '横幅カスタム指定' : `横幅${val}px (固定)`;
-            dzSub.textContent = `変換設定: ${label} | 150KB以下 | JPG形式`;
+        // ===== 容量上限設定ラジオボタン =====
+        const limitOptions = document.querySelectorAll('.limit-option');
+        limitOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                limitOptions.forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+
+                const radio = option.querySelector('input[type="radio"]');
+                radio.checked = true;
+
+                const newLimit = parseInt(option.dataset.limit, 10) || DEFAULT_LIMIT_KB;
+                updateDzHint();
+
+                // 読み込み済みの全画像に新しい容量上限を適用して再変換する
+                if (processedItems.length > 0) {
+                    processedItems.forEach(item => {
+                        if (!item.error) item.limitKB = newLimit;
+                    });
+                    reprocessAllItems();
+                }
+            });
+        });
+
+        customWidthInput.addEventListener('input', () => {
+            if (processedItems.length === 0) return;
+            clearTimeout(customWidthTimer);
+            customWidthTimer = setTimeout(() => {
+                reprocessAllItems();
+            }, 350);
+        });
+
+        function getGlobalLimitKB() {
+            const selected = document.querySelector('.limit-option.selected');
+            const n = selected ? parseInt(selected.dataset.limit, 10) : DEFAULT_LIMIT_KB;
+            return isNaN(n) ? DEFAULT_LIMIT_KB : n;
+        }
+
+        function updateDzHint() {
+            const selectedResize = document.querySelector('.radio-option.selected');
+            const val = selectedResize ? selectedResize.dataset.value : '1200';
+            const widthLabel = val === 'custom' ? '横幅カスタム指定' : `横幅${val}px`;
+            const limitKB = getGlobalLimitKB();
+            dzSub.textContent = `変換設定: ${widthLabel} | ${limitKB}KB以下 | JPG形式`;
         }
 
         function getTargetWidth() {
@@ -755,8 +1651,34 @@
             return parseInt(val, 10);
         }
 
-        // ===== Core Image Processing =====
-        function loadImage(file) {
+        // ===== 画像の読み込みとキャンバス変換 =====
+        function cloneCanvas(srcCanvas) {
+            const c = document.createElement('canvas');
+            c.width = srcCanvas.width;
+            c.height = srcCanvas.height;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(srcCanvas, 0, 0);
+            return c;
+        }
+
+        // 時計回りに90度回転した新しいキャンバスを返す
+        function rotateCanvas90(srcCanvas) {
+            const oldW = srcCanvas.width;
+            const oldH = srcCanvas.height;
+            const rotCanvas = document.createElement('canvas');
+            rotCanvas.width = oldH;
+            rotCanvas.height = oldW;
+            const rCtx = rotCanvas.getContext('2d');
+            rCtx.fillStyle = '#ffffff';
+            rCtx.fillRect(0, 0, rotCanvas.width, rotCanvas.height);
+            rCtx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
+            rCtx.rotate(Math.PI / 2);
+            rCtx.drawImage(srcCanvas, -oldW / 2, -oldH / 2);
+            return rotCanvas;
+        }
+
+        // ファイルを読み込み、白背景の原本キャンバスとして返す
+        function loadImageToCanvas(file) {
             return new Promise(async (resolve, reject) => {
                 const ext = file.name.split('.').pop().toLowerCase();
                 if (ext === 'tif' || ext === 'tiff') {
@@ -765,18 +1687,22 @@
                         const ifds = UTIF.decode(buffer);
                         UTIF.decodeImage(buffer, ifds[0]);
                         const rgba = UTIF.toRGBA8(ifds[0]);
-                        const canvas = document.createElement('canvas');
-                        canvas.width = ifds[0].width;
-                        canvas.height = ifds[0].height;
-                        const ctx = canvas.getContext('2d');
-                        const imageData = new ImageData(new Uint8ClampedArray(rgba), canvas.width, canvas.height);
-                        ctx.putImageData(imageData, 0, 0);
+                        const rawCanvas = document.createElement('canvas');
+                        rawCanvas.width = ifds[0].width;
+                        rawCanvas.height = ifds[0].height;
+                        const rawCtx = rawCanvas.getContext('2d');
+                        const imageData = new ImageData(new Uint8ClampedArray(rgba), rawCanvas.width, rawCanvas.height);
+                        rawCtx.putImageData(imageData, 0, 0);
 
-                        const img = new Image();
-                        img.onload = () => resolve(img);
-                        img.onerror = reject;
-                        img.src = canvas.toDataURL('image/png');
-                        return;
+                        // 透過がある場合に備えて白背景で合成
+                        const canvas = document.createElement('canvas');
+                        canvas.width = rawCanvas.width;
+                        canvas.height = rawCanvas.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(rawCanvas, 0, 0);
+                        return resolve(canvas);
                     } catch (e) {
                         return reject(e);
                     }
@@ -784,16 +1710,29 @@
 
                 const url = URL.createObjectURL(file);
                 const img = new Image();
-                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-                img.onerror = reject;
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth;
+                    canvas.height = img.naturalHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    resolve(canvas);
+                };
+                img.onerror = err => {
+                    URL.revokeObjectURL(url);
+                    reject(err);
+                };
                 img.src = url;
             });
         }
 
-        function resizeAndConvert(img, targetWidth) {
-            const scale = targetWidth / img.naturalWidth;
+        function resizeAndConvert(sourceCanvas, targetWidth) {
+            const scale = targetWidth / sourceCanvas.width;
             const w = targetWidth;
-            const h = Math.round(img.naturalHeight * scale);
+            const h = Math.max(1, Math.round(sourceCanvas.height * scale));
 
             const canvas = document.createElement('canvas');
             canvas.width = w;
@@ -801,7 +1740,9 @@
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(sourceCanvas, 0, 0, w, h);
             return { canvas, w, h };
         }
 
@@ -846,13 +1787,13 @@
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        // ===== Processing Execution =====
+        // ===== 初回一括変換の実行 =====
         async function startProcessing() {
             if (selectedFiles.length === 0) return;
 
             const targetWidth = getTargetWidth();
-            const targetBytes = TARGET_KB * 1024;
-            const hardLimitBytes = HARD_LIMIT_KB * 1024;
+            const limitKB = getGlobalLimitKB();
+            const limitBytes = limitKB * 1024;
 
             resultsSec.style.display = 'none';
             resultList.innerHTML = '';
@@ -860,22 +1801,29 @@
 
             for (const file of selectedFiles) {
                 try {
-                    const img = await loadImage(file);
-                    const { canvas, w, h } = resizeAndConvert(img, targetWidth);
-                    const { blob, quality } = await compressToTarget(canvas, targetBytes, hardLimitBytes);
+                    const origCanvas = await loadImageToCanvas(file);
+                    const sourceCanvas = cloneCanvas(origCanvas);
+                    const { canvas, w, h } = resizeAndConvert(sourceCanvas, targetWidth);
+                    const { blob, quality } = await compressToTarget(canvas, limitBytes, limitBytes);
                     const outName = changeExt(file.name);
                     const url = URL.createObjectURL(blob);
 
                     processedItems.push({
                         name: outName,
+                        originalCanvas: origCanvas,
+                        sourceCanvas,
                         blob,
                         url,
                         origSize: file.size,
                         finalSize: blob.size,
                         finalQuality: quality,
+                        limitKB,
                         width: w,
                         height: h,
-                        origWidth: img.naturalWidth,
+                        origWidth: origCanvas.width,
+                        origHeight: origCanvas.height,
+                        isCropped: false,
+                        isRotated: false,
                         selected: true,
                         wpUploaded: false,
                         wpUrl: ''
@@ -889,7 +1837,50 @@
             renderResults();
         }
 
-        // ===== Render Results =====
+        // ===== 1枚の画像を再リサイズ・再圧縮して表示を更新 =====
+        async function reprocessItem(idx, resetUpload = true) {
+            const item = processedItems[idx];
+            if (!item || item.error || !item.sourceCanvas) return;
+
+            const targetWidth = getTargetWidth();
+            const limitKB = item.limitKB || getGlobalLimitKB();
+            const limitBytes = limitKB * 1024;
+
+            const { canvas, w, h } = resizeAndConvert(item.sourceCanvas, targetWidth);
+            const { blob, quality } = await compressToTarget(canvas, limitBytes, limitBytes);
+
+            if (item.url) {
+                URL.revokeObjectURL(item.url);
+            }
+
+            item.blob = blob;
+            item.url = URL.createObjectURL(blob);
+            item.finalSize = blob.size;
+            item.finalQuality = quality;
+            item.width = w;
+            item.height = h;
+
+            if (resetUpload) {
+                item.wpUploaded = false;
+                item.wpUrl = '';
+            }
+
+            renderSingleRow(idx);
+            updateBulkBtnText();
+        }
+
+        // ===== 読み込み済みの全画像を新しいリサイズ設定で再計算 =====
+        let reprocessSeq = 0;
+        async function reprocessAllItems() {
+            const currentSeq = ++reprocessSeq;
+            for (let i = 0; i < processedItems.length; i++) {
+                if (currentSeq !== reprocessSeq) return;
+                if (processedItems[i].error) continue;
+                await reprocessItem(i, true);
+            }
+        }
+
+        // ===== 結果一覧の描画 =====
         function renderResults() {
             resultsSec.style.display = 'block';
             resultList.innerHTML = '';
@@ -897,80 +1888,748 @@
 
             processedItems.forEach((item, idx) => {
                 const row = document.createElement('div');
-                row.className = 'result-item selected';
                 row.id = `result-item-${idx}`;
-
-                if (item.error) {
-                    row.innerHTML = `<div class="error-item">${ICONS.error} <span>変換エラー: ${escHtml(item.name)}</span></div>`;
-                    resultList.appendChild(row);
-                    return;
-                }
-
-                const underLimit = item.finalSize <= HARD_LIMIT_KB * 1024;
-                const sizeClass = underLimit ? 'size-ok' : 'size-warn';
-                const sizeLabel = `${(item.finalSize / 1024).toFixed(1)} KB`;
-
-                row.innerHTML = `
-                    <input type="checkbox" class="item-checkbox" data-idx="${idx}" checked>
-                    <img class="thumb" src="${item.url}" alt="${escHtml(item.name)}">
-                    <div class="file-info">
-                        <div class="file-name">${escHtml(item.name)}</div>
-                        <div class="file-meta">横幅: ${item.origWidth}px → ${item.width}px &nbsp;|&nbsp; 容量: ${fmtSize(item.origSize)} → ${fmtSize(item.finalSize)}</div>
-                    </div>
-                    <span class="size-badge ${sizeClass}">${sizeLabel}</span>
-                    <div class="item-actions" id="actions-${idx}">
-                        <button class="dl-btn" data-idx="${idx}">
-                            ${ICONS.download}
-                            <span>保存</span>
-                        </button>
-                        <button class="wp-item-btn" data-idx="${idx}">
-                            ${ICONS.upload}
-                            <span>WP送信</span>
-                        </button>
-                    </div>
-                `;
                 resultList.appendChild(row);
+                renderSingleRow(idx);
             });
 
-            bindResultEvents();
             updateBulkBtnText();
         }
 
-        function bindResultEvents() {
-            // チェックボックスの変更イベント
-            resultList.querySelectorAll('.item-checkbox').forEach(cb => {
-                cb.addEventListener('change', () => {
-                    const idx = parseInt(cb.dataset.idx, 10);
-                    processedItems[idx].selected = cb.checked;
-                    const row = document.getElementById(`result-item-${idx}`);
-                    if (row) row.classList.toggle('selected', cb.checked);
-                    updateBulkBtnText();
-                });
+        // ===== 1行分のHTML描画とイベント設定 =====
+        function renderSingleRow(idx) {
+            const item = processedItems[idx];
+            const row = document.getElementById(`result-item-${idx}`);
+            if (!row || !item) return;
+
+            if (item.error) {
+                row.className = 'result-item';
+                row.innerHTML = `<div class="error-item">${ICONS.error} <span>変換エラー: ${escHtml(item.name)}</span></div>`;
+                return;
+            }
+
+            row.className = `result-item${item.selected ? ' selected' : ''}`;
+
+            const limitKB = item.limitKB || getGlobalLimitKB();
+            const underLimit = item.finalSize <= limitKB * 1024;
+            const sizeClass = underLimit ? 'size-ok' : 'size-warn';
+            const sizeLabel = `${(item.finalSize / 1024).toFixed(1)} KB`;
+            const qualityPct = Math.round((item.finalQuality || 0) * 100);
+            const isEdited = item.isCropped || item.isRotated;
+            const isCustomLimit = limitKB !== getGlobalLimitKB();
+            const srcW = item.sourceCanvas ? item.sourceCanvas.width : item.origWidth;
+            const srcH = item.sourceCanvas ? item.sourceCanvas.height : item.origHeight;
+
+            let editTagsHtml = '';
+            if (item.isCropped) editTagsHtml += '<span class="edit-tag">トリミング済</span>';
+            if (item.isRotated) editTagsHtml += '<span class="edit-tag">回転済</span>';
+
+            const wpActionHtml = item.wpUploaded
+                ? `
+                    <span class="wp-badge">
+                        ${ICONS.check}
+                        <span>送信完了</span>
+                    </span>
+                    ${item.wpUrl ? `<a class="wp-link" href="${escHtml(item.wpUrl)}" target="_blank" rel="noopener">${ICONS.link} <span>表示</span></a>` : ''}
+                `
+                : `
+                    <button type="button" class="wp-item-btn" data-idx="${idx}">
+                        ${ICONS.upload}
+                        <span>WP送信</span>
+                    </button>
+                `;
+
+            row.innerHTML = `
+                <input type="checkbox" class="item-checkbox" data-idx="${idx}" ${item.selected ? 'checked' : ''}>
+                <button type="button" class="thumb-wrap" title="クリックして最適化前と画質を比較">
+                    <img class="thumb" src="${item.url}" alt="${escHtml(item.name)}">
+                    <span class="thumb-zoom-hint" aria-hidden="true">${ICONS.compare}</span>
+                </button>
+                <div class="file-info">
+                    <div class="file-name-row">
+                        <div class="file-name" title="${escHtml(item.name)}">${escHtml(item.name)}</div>
+                        ${editTagsHtml}
+                    </div>
+                    <div class="file-meta">
+                        <span>サイズ: ${srcW}×${srcH}px → <strong class="meta-after">${item.width}×${item.height}px</strong></span>
+                        <span class="meta-sep">|</span>
+                        <span>容量: ${fmtSize(item.origSize)} → <strong class="meta-after">${fmtSize(item.finalSize)}</strong></span>
+                        <span class="size-badge ${sizeClass}" title="上限 ${limitKB}KB / JPEG画質 ${qualityPct}%">${sizeLabel}</span>
+                    </div>
+                </div>
+                <div class="item-actions" id="actions-${idx}">
+                    <select class="item-limit-select${isCustomLimit ? ' is-custom' : ''}" title="この画像の容量上限を個別に変更します">
+                        <option value="100"${limitKB === 100 ? ' selected' : ''}>上限 100KB</option>
+                        <option value="150"${limitKB === 150 ? ' selected' : ''}>上限 150KB</option>
+                        <option value="300"${limitKB === 300 ? ' selected' : ''}>上限 300KB</option>
+                    </select>
+                    <button type="button" class="edit-btn crop-btn" title="画像を切り抜きます">
+                        ${ICONS.crop}
+                        <span>トリミング</span>
+                    </button>
+                    <button type="button" class="edit-btn rotate-btn" title="時計回りに90度回転します">
+                        ${ICONS.rotate}
+                        <span>90°回転</span>
+                    </button>
+                    ${isEdited ? `
+                        <button type="button" class="edit-btn undo-btn" title="トリミングや回転を元に戻します">
+                            ${ICONS.undo}
+                            <span>元に戻す</span>
+                        </button>
+                    ` : ''}
+                    <span class="action-divider" aria-hidden="true"></span>
+                    <button type="button" class="dl-btn">
+                        ${ICONS.download}
+                        <span>保存</span>
+                    </button>
+                    ${wpActionHtml}
+                </div>
+            `;
+
+            // チェックボックス
+            const cb = row.querySelector('.item-checkbox');
+            cb.addEventListener('change', () => {
+                item.selected = cb.checked;
+                row.classList.toggle('selected', cb.checked);
+                updateBulkBtnText();
             });
 
-            // 単体ダウンロードボタン
-            resultList.querySelectorAll('.dl-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const idx = parseInt(btn.dataset.idx, 10);
-                    const item = processedItems[idx];
-                    if (!item || item.error) return;
-                    const a = document.createElement('a');
-                    a.href = item.url;
-                    a.download = item.name;
-                    a.click();
+            // 個別の容量上限プルダウン
+            const limitSel = row.querySelector('.item-limit-select');
+            limitSel.addEventListener('change', async () => {
+                item.limitKB = parseInt(limitSel.value, 10) || DEFAULT_LIMIT_KB;
+                await reprocessItem(idx, true);
+            });
+
+            // サムネイルクリックで比較プレビューを開く
+            row.querySelector('.thumb-wrap').addEventListener('click', () => openCompareModal(idx));
+
+            // トリミングボタン
+            row.querySelector('.crop-btn').addEventListener('click', () => openCropModal(idx));
+
+            // 90°回転ボタン
+            row.querySelector('.rotate-btn').addEventListener('click', async () => {
+                await rotateItem90(idx);
+            });
+
+            // 元に戻すボタン
+            const undoBtn = row.querySelector('.undo-btn');
+            if (undoBtn) {
+                undoBtn.addEventListener('click', async () => {
+                    await resetItemEdits(idx);
                 });
+            }
+
+            // 単体ダウンロードボタン
+            row.querySelector('.dl-btn').addEventListener('click', () => {
+                const a = document.createElement('a');
+                a.href = item.url;
+                a.download = item.name;
+                a.click();
             });
 
             // 単体WordPress送信ボタン
-            resultList.querySelectorAll('.wp-item-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const idx = parseInt(btn.dataset.idx, 10);
+            const wpBtn = row.querySelector('.wp-item-btn');
+            if (wpBtn) {
+                wpBtn.addEventListener('click', async () => {
                     await uploadSingleToWordPress(idx);
                 });
+            }
+        }
+
+        // ===== 個別アイテムの90度回転 =====
+        async function rotateItem90(idx) {
+            const item = processedItems[idx];
+            if (!item || item.error || !item.sourceCanvas) return;
+
+            item.sourceCanvas = rotateCanvas90(item.sourceCanvas);
+            item.isRotated = true;
+            await reprocessItem(idx, true);
+        }
+
+        // ===== 個別アイテムの編集を元に戻す =====
+        async function resetItemEdits(idx) {
+            const item = processedItems[idx];
+            if (!item || item.error || !item.originalCanvas) return;
+
+            item.sourceCanvas = cloneCanvas(item.originalCanvas);
+            item.isCropped = false;
+            item.isRotated = false;
+            await reprocessItem(idx, true);
+        }
+
+        // ===== トリミング＆回転モーダル機能 =====
+        const MIN_CROP_PX = 24;
+
+        function getRatioValue(ratioStr) {
+            if (!ratioStr || ratioStr === 'free') return null;
+            const [rw, rh] = ratioStr.split(':').map(Number);
+            if (!rw || !rh) return null;
+            return rw / rh;
+        }
+
+        // モーダル内の作業キャンバスを表示サイズに合わせて初期化
+        function initCropCanvasFromWorking() {
+            if (!modalWorkingCanvas) return;
+
+            const maxW = Math.min(window.innerWidth * 0.85, 800);
+            const maxH = Math.min(window.innerHeight * 0.56, 500);
+            const scale = Math.min(maxW / modalWorkingCanvas.width, maxH / modalWorkingCanvas.height, 1.5);
+
+            cropScale = scale;
+            cropCanvas.width = Math.max(1, Math.round(modalWorkingCanvas.width * scale));
+            cropCanvas.height = Math.max(1, Math.round(modalWorkingCanvas.height * scale));
+
+            cropBox = {
+                x: 0,
+                y: 0,
+                w: cropCanvas.width,
+                h: cropCanvas.height
+            };
+
+            if (cropRatio !== 'free') {
+                applyRatioCentered();
+            }
+
+            drawCropCanvas();
+        }
+
+        // 選択中の比率に合わせて中央基準で切り抜き枠を調整
+        function applyRatioCentered() {
+            const aspect = getRatioValue(cropRatio);
+            if (!cropBox || !aspect) return;
+
+            const cw = cropCanvas.width;
+            const ch = cropCanvas.height;
+            const cx = cropBox.x + cropBox.w / 2;
+            const cy = cropBox.y + cropBox.h / 2;
+
+            let newW = cropBox.w;
+            let newH = newW / aspect;
+            if (newH > cropBox.h) {
+                newH = cropBox.h;
+                newW = newH * aspect;
+            }
+            if (newW > cw) {
+                newW = cw;
+                newH = newW / aspect;
+            }
+            if (newH > ch) {
+                newH = ch;
+                newW = newH * aspect;
+            }
+
+            let nx = cx - newW / 2;
+            let ny = cy - newH / 2;
+            nx = Math.max(0, Math.min(cw - newW, nx));
+            ny = Math.max(0, Math.min(ch - newH, ny));
+
+            cropBox = { x: nx, y: ny, w: newW, h: newH };
+        }
+
+        function openCropModal(idx) {
+            const item = processedItems[idx];
+            if (!item || item.error || !item.sourceCanvas) return;
+
+            activeCropIdx = idx;
+            modalWorkingCanvas = cloneCanvas(item.sourceCanvas);
+            modalRotatedInSession = false;
+            cropRatio = 'free';
+
+            ratioBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.ratio === 'free');
+            });
+
+            cropModal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            initCropCanvasFromWorking();
+        }
+
+        function closeCropModal() {
+            cropModal.hidden = true;
+            document.body.style.overflow = '';
+            activeCropIdx = -1;
+            modalWorkingCanvas = null;
+            modalRotatedInSession = false;
+            cropBox = null;
+            dragHandle = null;
+            dragStart = null;
+            origBoxAtDrag = null;
+        }
+
+        function updateCropSizeLabel() {
+            if (!cropBox || !modalWorkingCanvas) {
+                cropSizeInfo.textContent = '切り抜き範囲: -';
+                return;
+            }
+            const sw = Math.max(1, Math.min(modalWorkingCanvas.width, Math.round(cropBox.w / cropScale)));
+            const sh = Math.max(1, Math.min(modalWorkingCanvas.height, Math.round(cropBox.h / cropScale)));
+            const outW = getTargetWidth();
+            const outH = Math.max(1, Math.round(sh * (outW / sw)));
+            cropSizeInfo.textContent = `切り抜き範囲: ${sw}×${sh}px → 適用後の出力: ${outW}×${outH}px`;
+        }
+
+        function drawCropCanvas() {
+            if (!modalWorkingCanvas || !cropBox) return;
+            const cw = cropCanvas.width;
+            const ch = cropCanvas.height;
+
+            cropCtx.clearRect(0, 0, cw, ch);
+            cropCtx.drawImage(modalWorkingCanvas, 0, 0, cw, ch);
+
+            // 選択範囲外を暗く覆う
+            cropCtx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+            cropCtx.fillRect(0, 0, cw, ch);
+
+            const { x, y, w, h } = cropBox;
+            if (w > 0 && h > 0) {
+                // 選択範囲内だけ明るく再描画＋三分割ガイド線
+                cropCtx.save();
+                cropCtx.beginPath();
+                cropCtx.rect(x, y, w, h);
+                cropCtx.clip();
+                cropCtx.drawImage(modalWorkingCanvas, 0, 0, cw, ch);
+
+                cropCtx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                cropCtx.lineWidth = 1;
+                cropCtx.beginPath();
+                cropCtx.moveTo(x + w / 3, y);
+                cropCtx.lineTo(x + w / 3, y + h);
+                cropCtx.moveTo(x + (w * 2) / 3, y);
+                cropCtx.lineTo(x + (w * 2) / 3, y + h);
+                cropCtx.moveTo(x, y + h / 3);
+                cropCtx.lineTo(x + w, y + h / 3);
+                cropCtx.moveTo(x, y + (h * 2) / 3);
+                cropCtx.lineTo(x + w, y + (h * 2) / 3);
+                cropCtx.stroke();
+                cropCtx.restore();
+
+                // 枠線
+                cropCtx.strokeStyle = '#7c7ce8';
+                cropCtx.lineWidth = 2;
+                cropCtx.strokeRect(x, y, w, h);
+
+                // 四隅のハンドル
+                const m = 10;
+                cropCtx.fillStyle = '#ffffff';
+                cropCtx.strokeStyle = '#5b5bd6';
+                cropCtx.lineWidth = 2;
+                const drawCorner = (hx, hy) => {
+                    cropCtx.fillRect(hx - m / 2, hy - m / 2, m, m);
+                    cropCtx.strokeRect(hx - m / 2, hy - m / 2, m, m);
+                };
+                drawCorner(x, y);
+                drawCorner(x + w, y);
+                drawCorner(x, y + h);
+                drawCorner(x + w, y + h);
+
+                // 上下左右の中央バーハンドル
+                const barLen = 22;
+                const barThick = 6;
+                cropCtx.fillRect(x + w / 2 - barLen / 2, y - barThick / 2, barLen, barThick);
+                cropCtx.strokeRect(x + w / 2 - barLen / 2, y - barThick / 2, barLen, barThick);
+                cropCtx.fillRect(x + w / 2 - barLen / 2, y + h - barThick / 2, barLen, barThick);
+                cropCtx.strokeRect(x + w / 2 - barLen / 2, y + h - barThick / 2, barLen, barThick);
+                cropCtx.fillRect(x - barThick / 2, y + h / 2 - barLen / 2, barThick, barLen);
+                cropCtx.strokeRect(x - barThick / 2, y + h / 2 - barLen / 2, barThick, barLen);
+                cropCtx.fillRect(x + w - barThick / 2, y + h / 2 - barLen / 2, barThick, barLen);
+                cropCtx.strokeRect(x + w - barThick / 2, y + h / 2 - barLen / 2, barThick, barLen);
+            }
+
+            updateCropSizeLabel();
+        }
+
+        // トリミング枠のマウス・タッチ操作設定
+        (function setupCropInteractions() {
+            const getPos = e => {
+                const rect = cropCanvas.getBoundingClientRect();
+                const point = e.touches && e.touches.length > 0 ? e.touches[0] : e;
+                return {
+                    x: (point.clientX - rect.left) * (cropCanvas.width / rect.width),
+                    y: (point.clientY - rect.top) * (cropCanvas.height / rect.height)
+                };
+            };
+
+            const getHandleAt = (px, py) => {
+                if (!cropBox) return null;
+                const { x: bx, y: by, w: bw, h: bh } = cropBox;
+                const r = 18;
+
+                if (Math.hypot(px - bx, py - by) < r) return 'tl';
+                if (Math.hypot(px - (bx + bw), py - by) < r) return 'tr';
+                if (Math.hypot(px - bx, py - (by + bh)) < r) return 'bl';
+                if (Math.hypot(px - (bx + bw), py - (by + bh)) < r) return 'br';
+
+                if (Math.abs(py - by) < r && px >= bx && px <= bx + bw) return 't';
+                if (Math.abs(py - (by + bh)) < r && px >= bx && px <= bx + bw) return 'b';
+                if (Math.abs(px - bx) < r && py >= by && py <= by + bh) return 'l';
+                if (Math.abs(px - (bx + bw)) < r && py >= by && py <= by + bh) return 'r';
+
+                if (px > bx && px < bx + bw && py > by && py < by + bh) return 'move';
+                return null;
+            };
+
+            const onStart = e => {
+                if (cropModal.hidden || !cropBox) return;
+                const pos = getPos(e);
+                const handle = getHandleAt(pos.x, pos.y);
+                if (!handle) return;
+                dragHandle = handle;
+                dragStart = pos;
+                origBoxAtDrag = { ...cropBox };
+                if (e.cancelable) e.preventDefault();
+            };
+
+            const onMove = e => {
+                if (cropModal.hidden || !cropBox) return;
+                const pos = getPos(e);
+
+                // ドラッグしていない時はカーソル形状のみ更新
+                if (!dragHandle) {
+                    const h = getHandleAt(pos.x, pos.y);
+                    cropCanvas.style.cursor =
+                        h === 'move' ? 'move' :
+                        (h === 'tl' || h === 'br') ? 'nwse-resize' :
+                        (h === 'tr' || h === 'bl') ? 'nesw-resize' :
+                        (h === 't' || h === 'b') ? 'ns-resize' :
+                        (h === 'l' || h === 'r') ? 'ew-resize' :
+                        'default';
+                    return;
+                }
+
+                const cw = cropCanvas.width;
+                const ch = cropCanvas.height;
+                const dx = pos.x - dragStart.x;
+                const dy = pos.y - dragStart.y;
+                const orig = origBoxAtDrag;
+                const aspect = getRatioValue(cropRatio);
+
+                let b = { ...orig };
+
+                if (dragHandle === 'move') {
+                    b.x = Math.max(0, Math.min(cw - orig.w, orig.x + dx));
+                    b.y = Math.max(0, Math.min(ch - orig.h, orig.y + dy));
+                } else if (!aspect) {
+                    // 自由比率モード
+                    if (dragHandle.includes('l')) {
+                        const nx = Math.max(0, Math.min(orig.x + dx, orig.x + orig.w - MIN_CROP_PX));
+                        b.w = (orig.x + orig.w) - nx;
+                        b.x = nx;
+                    }
+                    if (dragHandle.includes('r')) {
+                        b.w = Math.max(MIN_CROP_PX, Math.min(cw - orig.x, orig.w + dx));
+                    }
+                    if (dragHandle.includes('t')) {
+                        const ny = Math.max(0, Math.min(orig.y + dy, orig.y + orig.h - MIN_CROP_PX));
+                        b.h = (orig.y + orig.h) - ny;
+                        b.y = ny;
+                    }
+                    if (dragHandle.includes('b')) {
+                        b.h = Math.max(MIN_CROP_PX, Math.min(ch - orig.y, orig.h + dy));
+                    }
+                } else {
+                    // 比率固定モード（対角または対辺を固定して滑らかに拡縮）
+                    const minW = Math.max(MIN_CROP_PX, MIN_CROP_PX * aspect);
+                    const minH = minW / aspect;
+
+                    if (dragHandle === 'br' || dragHandle === 'tr' || dragHandle === 'bl' || dragHandle === 'tl') {
+                        const anchorX = dragHandle.includes('l') ? orig.x + orig.w : orig.x;
+                        const anchorY = dragHandle.includes('t') ? orig.y + orig.h : orig.y;
+                        const maxW = dragHandle.includes('l') ? anchorX : cw - anchorX;
+                        const maxH = dragHandle.includes('t') ? anchorY : ch - anchorY;
+                        const maxAllowedW = Math.min(maxW, maxH * aspect);
+
+                        const rawW = dragHandle.includes('l') ? orig.w - dx : orig.w + dx;
+                        const rawH = dragHandle.includes('t') ? orig.h - dy : orig.h + dy;
+                        // 横・縦の移動量が大きい方を基準にする
+                        let newW = Math.abs(dx) >= Math.abs(dy) ? rawW : rawH * aspect;
+                        newW = Math.max(minW, Math.min(maxAllowedW, newW));
+                        const newH = newW / aspect;
+
+                        b.w = newW;
+                        b.h = newH;
+                        b.x = dragHandle.includes('l') ? anchorX - newW : anchorX;
+                        b.y = dragHandle.includes('t') ? anchorY - newH : anchorY;
+                    } else if (dragHandle === 'l' || dragHandle === 'r') {
+                        const anchorX = dragHandle === 'l' ? orig.x + orig.w : orig.x;
+                        const centerY = orig.y + orig.h / 2;
+                        const maxWByX = dragHandle === 'l' ? anchorX : cw - anchorX;
+                        const maxAllowedW = Math.min(maxWByX, ch * aspect);
+
+                        let newW = dragHandle === 'l' ? orig.w - dx : orig.w + dx;
+                        newW = Math.max(minW, Math.min(maxAllowedW, newW));
+                        const newH = newW / aspect;
+
+                        b.w = newW;
+                        b.h = newH;
+                        b.x = dragHandle === 'l' ? anchorX - newW : anchorX;
+                        b.y = Math.max(0, Math.min(ch - newH, centerY - newH / 2));
+                    } else if (dragHandle === 't' || dragHandle === 'b') {
+                        const anchorY = dragHandle === 't' ? orig.y + orig.h : orig.y;
+                        const centerX = orig.x + orig.w / 2;
+                        const maxHByY = dragHandle === 't' ? anchorY : ch - anchorY;
+                        const maxAllowedH = Math.min(maxHByY, cw / aspect);
+
+                        let newH = dragHandle === 't' ? orig.h - dy : orig.h + dy;
+                        newH = Math.max(minH, Math.min(maxAllowedH, newH));
+                        const newW = newH * aspect;
+
+                        b.w = newW;
+                        b.h = newH;
+                        b.y = dragHandle === 't' ? anchorY - newH : anchorY;
+                        b.x = Math.max(0, Math.min(cw - newW, centerX - newW / 2));
+                    }
+                }
+
+                cropBox = b;
+                drawCropCanvas();
+                if (e.cancelable) e.preventDefault();
+            };
+
+            const onEnd = () => {
+                dragHandle = null;
+                dragStart = null;
+                origBoxAtDrag = null;
+            };
+
+            cropCanvas.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            cropCanvas.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        })();
+
+        // 比率ボタンの切り替え
+        ratioBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                ratioBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                cropRatio = btn.dataset.ratio;
+                if (cropRatio !== 'free') {
+                    applyRatioCentered();
+                }
+                drawCropCanvas();
+            });
+        });
+
+        // モーダル内の90°回転ボタン
+        cropRotateBtn.addEventListener('click', () => {
+            if (!modalWorkingCanvas) return;
+            modalWorkingCanvas = rotateCanvas90(modalWorkingCanvas);
+            modalRotatedInSession = true;
+            initCropCanvasFromWorking();
+        });
+
+        // 全体選択に戻すボタン
+        cropResetBoxBtn.addEventListener('click', () => {
+            if (!modalWorkingCanvas) return;
+            cropRatio = 'free';
+            ratioBtns.forEach(b => b.classList.toggle('active', b.dataset.ratio === 'free'));
+            cropBox = { x: 0, y: 0, w: cropCanvas.width, h: cropCanvas.height };
+            drawCropCanvas();
+        });
+
+        // 変更を適用（切り抜き・回転の確定）
+        cropApplyBtn.addEventListener('click', async () => {
+            if (activeCropIdx < 0 || !modalWorkingCanvas || !cropBox) {
+                return closeCropModal();
+            }
+
+            const idx = activeCropIdx;
+            const item = processedItems[idx];
+            if (!item) return closeCropModal();
+
+            const sx = Math.max(0, Math.round(cropBox.x / cropScale));
+            const sy = Math.max(0, Math.round(cropBox.y / cropScale));
+            const sw = Math.max(1, Math.min(modalWorkingCanvas.width - sx, Math.round(cropBox.w / cropScale)));
+            const sh = Math.max(1, Math.min(modalWorkingCanvas.height - sy, Math.round(cropBox.h / cropScale)));
+
+            const didCrop = (sx > 0 || sy > 0 || sw < modalWorkingCanvas.width || sh < modalWorkingCanvas.height);
+
+            const croppedCanvas = document.createElement('canvas');
+            croppedCanvas.width = sw;
+            croppedCanvas.height = sh;
+            const ctx = croppedCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, sw, sh);
+            ctx.drawImage(modalWorkingCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+            item.sourceCanvas = croppedCanvas;
+            if (didCrop) item.isCropped = true;
+            if (modalRotatedInSession) item.isRotated = true;
+
+            // closeCropModal() で状態変数がリセットされる前に再変換が必要か判定する
+            const shouldReprocess = didCrop || modalRotatedInSession;
+
+            closeCropModal();
+
+            // 変更があった場合のみ再変換を実行
+            if (shouldReprocess) {
+                await reprocessItem(idx, true);
+            }
+        });
+
+        cropCloseBtn.addEventListener('click', closeCropModal);
+        cropCancelBtn.addEventListener('click', closeCropModal);
+
+        // ===== 画質比較プレビューモーダル（最適化前 vs 最適化後） =====
+        function canvasToPngUrl(canvas) {
+            return new Promise(resolve => {
+                canvas.toBlob(blob => {
+                    if (blob) {
+                        resolve({ url: URL.createObjectURL(blob), isObjectUrl: true });
+                    } else {
+                        resolve({ url: canvas.toDataURL('image/png'), isObjectUrl: false });
+                    }
+                }, 'image/png');
             });
         }
 
-        // 全選択 / 全解除
+        function applyCompareViewMode(mode) {
+            compareViewMode = mode;
+            compareModeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            const is100 = mode === '100';
+            compareBeforeWrap.classList.toggle('mode-fit', !is100);
+            compareBeforeWrap.classList.toggle('mode-100', is100);
+            compareAfterWrap.classList.toggle('mode-fit', !is100);
+            compareAfterWrap.classList.toggle('mode-100', is100);
+
+            if (activeCompareIdx >= 0 && processedItems[activeCompareIdx]) {
+                const item = processedItems[activeCompareIdx];
+                if (is100) {
+                    // 左右を同じ出力ピクセルサイズに揃えて画質の違いを厳密に見比べられるようにする
+                    compareBeforeImg.style.width = `${item.width}px`;
+                    compareBeforeImg.style.height = `${item.height}px`;
+                    compareAfterImg.style.width = `${item.width}px`;
+                    compareAfterImg.style.height = `${item.height}px`;
+                } else {
+                    compareBeforeImg.style.width = '';
+                    compareBeforeImg.style.height = '';
+                    compareAfterImg.style.width = '';
+                    compareAfterImg.style.height = '';
+                }
+            }
+        }
+
+        function refreshCompareDisplay() {
+            const item = processedItems[activeCompareIdx];
+            if (!item || item.error) return;
+
+            const srcW = item.sourceCanvas ? item.sourceCanvas.width : item.origWidth;
+            const srcH = item.sourceCanvas ? item.sourceCanvas.height : item.origHeight;
+            const limitKB = item.limitKB || getGlobalLimitKB();
+            const qualityPct = Math.round((item.finalQuality || 0) * 100);
+
+            compareAfterImg.src = item.url;
+            compareBeforeMeta.textContent = `サイズ: ${srcW}×${srcH}px（元ファイル: ${fmtSize(item.origSize)}）`;
+            compareAfterMeta.textContent = `サイズ: ${item.width}×${item.height}px | 容量: ${fmtSize(item.finalSize)}（画質 ${qualityPct}%）`;
+
+            const savedPct = item.origSize > 0
+                ? ((1 - item.finalSize / item.origSize) * 100).toFixed(1)
+                : '0.0';
+            compareSummary.textContent = `容量: ${fmtSize(item.origSize)} → ${fmtSize(item.finalSize)}（${savedPct}% 削減 / 上限 ${limitKB}KB）`;
+
+            compareLimitBtns.forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.limit, 10) === limitKB);
+            });
+
+            applyCompareViewMode(compareViewMode);
+        }
+
+        async function openCompareModal(idx) {
+            const item = processedItems[idx];
+            if (!item || item.error || !item.sourceCanvas) return;
+
+            if (compareBeforeUrl) {
+                URL.revokeObjectURL(compareBeforeUrl);
+                compareBeforeUrl = null;
+            }
+
+            activeCompareIdx = idx;
+            compareFilename.textContent = item.name;
+            compareViewMode = 'fit';
+
+            const beforeRes = await canvasToPngUrl(item.sourceCanvas);
+            if (beforeRes.isObjectUrl) {
+                compareBeforeUrl = beforeRes.url;
+            }
+            compareBeforeImg.src = beforeRes.url;
+
+            refreshCompareDisplay();
+            compareBeforeWrap.scrollTop = 0;
+            compareBeforeWrap.scrollLeft = 0;
+            compareAfterWrap.scrollTop = 0;
+            compareAfterWrap.scrollLeft = 0;
+
+            compareModal.hidden = false;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCompareModal() {
+            compareModal.hidden = true;
+            document.body.style.overflow = '';
+            activeCompareIdx = -1;
+            compareBeforeImg.removeAttribute('src');
+            compareAfterImg.removeAttribute('src');
+            if (compareBeforeUrl) {
+                URL.revokeObjectURL(compareBeforeUrl);
+                compareBeforeUrl = null;
+            }
+        }
+
+        // 表示モード切替（画面に合わせる / 100%原寸大）
+        compareModeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyCompareViewMode(btn.dataset.mode);
+            });
+        });
+
+        // 比較画面内でのリアルタイム容量上限切替
+        compareLimitBtns.forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (activeCompareIdx < 0) return;
+                const item = processedItems[activeCompareIdx];
+                if (!item || item.error) return;
+
+                const newLimit = parseInt(btn.dataset.limit, 10) || DEFAULT_LIMIT_KB;
+                if (item.limitKB === newLimit) return;
+
+                item.limitKB = newLimit;
+                await reprocessItem(activeCompareIdx, true);
+                refreshCompareDisplay();
+            });
+        });
+
+        // 100%原寸大表示時の左右スクロール位置連動
+        function syncScroll(sourceEl, targetEl) {
+            if (isSyncingCompareScroll) return;
+            isSyncingCompareScroll = true;
+            targetEl.scrollLeft = sourceEl.scrollLeft;
+            targetEl.scrollTop = sourceEl.scrollTop;
+            requestAnimationFrame(() => {
+                isSyncingCompareScroll = false;
+            });
+        }
+        compareBeforeWrap.addEventListener('scroll', () => syncScroll(compareBeforeWrap, compareAfterWrap));
+        compareAfterWrap.addEventListener('scroll', () => syncScroll(compareAfterWrap, compareBeforeWrap));
+
+        compareCloseBtn.addEventListener('click', closeCompareModal);
+        compareCloseFooterBtn.addEventListener('click', closeCompareModal);
+        compareModal.addEventListener('click', e => {
+            if (e.target === compareModal) closeCompareModal();
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (!cropModal.hidden) closeCropModal();
+                if (!compareModal.hidden) closeCompareModal();
+            }
+        });
+
+        // ===== 全選択 / 全解除 =====
         selectAllCheck.addEventListener('change', () => {
             const checked = selectAllCheck.checked;
             processedItems.forEach((item, idx) => {
@@ -986,9 +2645,12 @@
 
         function updateBulkBtnText() {
             const count = processedItems.filter(i => !i.error && i.selected && !i.wpUploaded).length;
-            wpBulkBtnText.textContent = count > 0
-                ? `選択した ${count} 枚をWordPressに送信`
-                : '選択した画像をWordPressに送信';
+            const textEl = document.getElementById('wp-bulk-btn-text');
+            if (textEl) {
+                textEl.textContent = count > 0
+                    ? `選択した ${count} 枚をWordPressに送信`
+                    : '選択した画像をWordPressに送信';
+            }
             wpBulkBtn.disabled = count === 0;
         }
 
@@ -1024,7 +2686,7 @@
             if (!item || item.error || item.wpUploaded) return;
 
             const actionsWrap = document.getElementById(`actions-${idx}`);
-            const wpBtn = actionsWrap.querySelector('.wp-item-btn');
+            const wpBtn = actionsWrap ? actionsWrap.querySelector('.wp-item-btn') : null;
             if (wpBtn) {
                 wpBtn.disabled = true;
                 wpBtn.innerHTML = `${ICONS.spinner} <span>送信中...</span>`;
@@ -1039,26 +2701,7 @@
 
                 item.wpUploaded = true;
                 item.wpUrl = data.url;
-
-                // 成功時のUI更新
-                actionsWrap.innerHTML = `
-                    <button class="dl-btn" data-idx="${idx}">
-                        ${ICONS.download}
-                        <span>保存</span>
-                    </button>
-                    <span class="wp-badge">
-                        ${ICONS.check}
-                        <span>送信完了</span>
-                    </span>
-                    ${data.url ? `<a class="wp-link" href="${escHtml(data.url)}" target="_blank" rel="noopener">${ICONS.link} <span>表示</span></a>` : ''}
-                `;
-                actionsWrap.querySelector('.dl-btn').addEventListener('click', () => {
-                    const a = document.createElement('a');
-                    a.href = item.url;
-                    a.download = item.name;
-                    a.click();
-                });
-
+                renderSingleRow(idx);
             } catch (err) {
                 alert(`WordPressへの送信に失敗しました:\n${err.message}`);
                 if (wpBtn) {
@@ -1093,27 +2736,7 @@
 
                     item.wpUploaded = true;
                     item.wpUrl = data.url;
-
-                    const actionsWrap = document.getElementById(`actions-${idx}`);
-                    if (actionsWrap) {
-                        actionsWrap.innerHTML = `
-                            <button class="dl-btn" data-idx="${idx}">
-                                ${ICONS.download}
-                                <span>保存</span>
-                            </button>
-                            <span class="wp-badge">
-                                ${ICONS.check}
-                                <span>送信完了</span>
-                            </span>
-                            ${data.url ? `<a class="wp-link" href="${escHtml(data.url)}" target="_blank" rel="noopener">${ICONS.link} <span>表示</span></a>` : ''}
-                        `;
-                        actionsWrap.querySelector('.dl-btn').addEventListener('click', () => {
-                            const a = document.createElement('a');
-                            a.href = item.url;
-                            a.download = item.name;
-                            a.click();
-                        });
-                    }
+                    renderSingleRow(idx);
                     successCount++;
                 } catch (err) {
                     console.error('一括送信中のエラー:', item.name, err);
@@ -1128,7 +2751,7 @@
             alert(`選択した ${targets.length} 枚中、${successCount} 枚の画像をWordPressにアップロードしました！`);
         });
 
-        // ===== ZIP Download =====
+        // ===== ZIP一括ダウンロード =====
         zipBtn.addEventListener('click', async () => {
             const ok = processedItems.filter(i => !i.error);
             if (ok.length === 0) return;
@@ -1158,7 +2781,7 @@
             `;
         });
 
-        // ===== Reset =====
+        // ===== リセット =====
         document.getElementById('reset-btn').addEventListener('click', () => location.reload());
     </script>
 </body>
