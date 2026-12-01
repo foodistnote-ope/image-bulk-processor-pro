@@ -22,8 +22,13 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const { URL } = require('url');
+const {
+  validateAuthConfig,
+  verifyBasicAuthHeader,
+  validateWpUrl,
+  sanitizeUploadFilename
+} = require('./api/_lib/auth');
 
 // ===== 1. .env ファイルの自動読み込み（外部ライブラリ不要） =====
 function loadEnv() {
@@ -67,24 +72,18 @@ if (isNaN(TRUSTED_PROXY_HOPS) || TRUSTED_PROXY_HOPS < 0) {
   errors.push('TRUSTED_PROXY_HOPS は 0 以上の整数を指定してください。');
 }
 
-const AUTH_USER = (process.env.AUTH_USER || '').trim();
-if (!AUTH_USER) {
-  errors.push('AUTH_USER が未設定です。Basic認証のユーザー名を指定してください。');
+const authConfig = validateAuthConfig(process.env.AUTH_USER, process.env.AUTH_PASS);
+if (!authConfig.valid) {
+  errors.push(...authConfig.errors);
 }
+const AUTH_USER = authConfig.user;
+const AUTH_PASS = authConfig.pass;
 
-const AUTH_PASS = (process.env.AUTH_PASS || '').trim();
-if (!AUTH_PASS) {
-  errors.push('AUTH_PASS が未設定です。Basic認証のパスワードを指定してください。');
-} else if (AUTH_PASS.length < 12) {
-  errors.push('AUTH_PASS は安全のため 12 文字以上で設定してください。（現在: ' + AUTH_PASS.length + '文字）');
+const wpUrlCheck = validateWpUrl(process.env.WP_URL);
+if (!wpUrlCheck.valid) {
+  errors.push(wpUrlCheck.error);
 }
-
-const WP_URL = (process.env.WP_URL || '').trim().replace(/\/$/, '');
-if (!WP_URL) {
-  errors.push('WP_URL が未設定です。WordPressのサイトURLを指定してください。');
-} else if (!WP_URL.startsWith('http://') && !WP_URL.startsWith('https://')) {
-  errors.push('WP_URL は http:// または https:// で始まるURLを指定してください。');
-}
+const WP_URL = wpUrlCheck.url;
 
 const WP_USER = (process.env.WP_USER || '').trim();
 if (!WP_USER) {
@@ -141,15 +140,17 @@ function getClientIp(req, trustedHops) {
   return ips[ips.length - trustedHops];
 }
 
-// ===== 4. 安全なBasic認証（タイミング攻撃防止 ＋ 失敗時のみ遅延） =====
-function safeCompare(a, b) {
-  const bufA = Buffer.from(a, 'utf8');
-  const bufB = Buffer.from(b, 'utf8');
-  if (bufA.length !== bufB.length) {
-    crypto.timingSafeEqual(bufA, bufA);
-    return false;
-  }
-  return crypto.timingSafeEqual(bufA, bufB);
+// ===== 4. 安全なBasic認証（タイミング攻撃防止 ＋ 失敗時のみ遅延 ＋ 同時保留数上限） =====
+const MAX_PENDING_AUTH_DELAYS = 100;
+let pendingAuthDelays = 0;
+
+function sendAuthUnauthorized(res, message) {
+  if (res.writableEnded) return;
+  res.writeHead(401, {
+    'WWW-Authenticate': 'Basic realm="Image Bulk Processor - Staff Only"',
+    'Content-Type': 'text/plain; charset=utf-8'
+  });
+  res.end(message);
 }
 
 function handleBasicAuth(req, res, clientIp, onSuccess) {
@@ -167,33 +168,15 @@ function handleBasicAuth(req, res, clientIp, onSuccess) {
     return;
   }
 
-  const authHeader = req.headers['authorization'] || '';
-  if (!authHeader.startsWith('Basic ')) {
-    res.writeHead(401, {
-      'WWW-Authenticate': 'Basic realm="Image Bulk Processor - Staff Only"',
-      'Content-Type': 'text/plain; charset=utf-8'
-    });
-    res.end('401 Unauthorized: ログインが必要です。');
+  const { hasBasicHeader, authenticated } = verifyBasicAuthHeader(
+    req.headers['authorization'],
+    AUTH_USER,
+    AUTH_PASS
+  );
+
+  if (!hasBasicHeader) {
+    sendAuthUnauthorized(res, '401 Unauthorized: ログインが必要です。');
     return;
-  }
-
-  let authenticated = false;
-  try {
-    const credentials = Buffer.from(authHeader.slice(6), 'base64').toString('utf8');
-    const colonIdx = credentials.indexOf(':');
-    if (colonIdx !== -1) {
-      const inputUser = credentials.slice(0, colonIdx);
-      const inputPass = credentials.slice(colonIdx + 1);
-
-      const userMatch = safeCompare(inputUser, AUTH_USER);
-      const passMatch = safeCompare(inputPass, AUTH_PASS);
-
-      if (userMatch && passMatch) {
-        authenticated = true;
-      }
-    }
-  } catch {
-    // 形式エラー時は失敗扱い
   }
 
   // 2. 認証成功時: 遅延なしで直ちに後続処理を実行
@@ -216,14 +199,32 @@ function handleBasicAuth(req, res, clientIp, onSuccess) {
   }
   rateLimitMap.set(clientIp, curr);
 
-  setTimeout(() => {
-    if (res.writableEnded) return;
-    res.writeHead(401, {
-      'WWW-Authenticate': 'Basic realm="Image Bulk Processor - Staff Only"',
-      'Content-Type': 'text/plain; charset=utf-8'
-    });
-    res.end('401 Unauthorized: ユーザー名またはパスワードが正しくありません。');
+  // 同時保留接続数が上限を超えている場合はリソース枯渇を防ぐため遅延なしで即 401 を返す
+  if (pendingAuthDelays >= MAX_PENDING_AUTH_DELAYS) {
+    console.warn(`[AUTH_DELAY_SKIPPED] 同時保留接続数が上限(${MAX_PENDING_AUTH_DELAYS})に達したため即時401返却`);
+    sendAuthUnauthorized(res, '401 Unauthorized: ユーザー名またはパスワードが正しくありません。');
+    return;
+  }
+
+  pendingAuthDelays += 1;
+  let settled = false;
+  const releaseDelay = () => {
+    if (settled) return;
+    settled = true;
+    pendingAuthDelays = Math.max(0, pendingAuthDelays - 1);
+  };
+
+  const timer = setTimeout(() => {
+    releaseDelay();
+    sendAuthUnauthorized(res, '401 Unauthorized: ユーザー名またはパスワードが正しくありません。');
   }, delayMs);
+
+  res.on('close', () => {
+    if (!settled) {
+      clearTimeout(timer);
+      releaseDelay();
+    }
+  });
 }
 
 // ===== 5. サービス全体でのアップロード頻度制限（DoS防止） =====
@@ -262,6 +263,7 @@ function setSecurityHeaders(res) {
 
 // ===== 7. WordPress REST API への画像直接中継アップロード =====
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 実データ上限 5MB
+const SIZE_LIMIT_ERROR_MSG = '画像サイズが上限（5MB）を超えています。リサイズ設定の横幅を小さくするか、容量上限設定を下げてから再度送信してください。';
 
 function handleWpUpload(req, res, clientIp) {
   // 1. Origin / Referer の完全一致検証（外部サイトからのCSRF誘導を防止）
@@ -302,8 +304,15 @@ function handleWpUpload(req, res, clientIp) {
   // 5. サイズ上限の事前チェック（Content-Length ヘッダー）
   const contentLength = parseInt(req.headers['content-length'] || '0', 10);
   if (contentLength > MAX_IMAGE_BYTES) {
-    res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });
-    return res.end(JSON.stringify({ error: '画像サイズが上限（5MB）を超えています。' }));
+    if (typeof req.pause === 'function') req.pause();
+    res.on('finish', () => {
+      if (typeof req.destroy === 'function') req.destroy();
+    });
+    res.writeHead(413, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Connection': 'close'
+    });
+    return res.end(JSON.stringify({ error: SIZE_LIMIT_ERROR_MSG }));
   }
 
   // 6. ストリーム受信と累積バイト数の制限チェック（受信中のDoS防止）
@@ -316,9 +325,16 @@ function handleWpUpload(req, res, clientIp) {
     totalBytes += chunk.length;
     if (totalBytes > MAX_IMAGE_BYTES) {
       isTooLarge = true;
-      req.destroy();
-      res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });
-      return res.end(JSON.stringify({ error: '画像サイズが上限（5MB）を超えています。' }));
+      chunks.length = 0;
+      if (typeof req.pause === 'function') req.pause();
+      res.on('finish', () => {
+        if (typeof req.destroy === 'function') req.destroy();
+      });
+      res.writeHead(413, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Connection': 'close'
+      });
+      return res.end(JSON.stringify({ error: SIZE_LIMIT_ERROR_MSG }));
     }
     chunks.push(chunk);
   });
@@ -346,38 +362,10 @@ function handleWpUpload(req, res, clientIp) {
       return res.end(JSON.stringify({ error: '指定されたデータは有効なJPEG画像ではありません。' }));
     }
 
-    // 8. ファイル名の安全なサニタイズと決定（元ファイル名の保持 ＋ 不正文字排除）
-    const now = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-    const randomHex = crypto.randomBytes(4).toString('hex');
-    const defaultFallbackName = `wp_img_${dateStr}_${randomHex}.jpg`;
-
-    let safeFilename = defaultFallbackName;
-    const rawFilenameHeader = req.headers['x-image-filename'];
-    if (rawFilenameHeader) {
-      try {
-        let decoded = decodeURIComponent(rawFilenameHeader);
-        // パストラバーサル・制御文字・OS危険文字の除去
-        decoded = decoded.replace(/[\r\n\0]/g, '');
-        decoded = path.basename(decoded);
-        // 使用禁止文字の除外（Windows / Linux 両対応: \ / : * ? " < > |）
-        decoded = decoded.replace(/[\\/:*?"<>|]/g, '_').trim();
-        // 拡張子を除去してベース名を取得
-        let base = decoded.replace(/\.[^.]+$/, '').trim().slice(0, 80);
-
-        // 過去に付与された日時パターン（例: -20261127232115 などの -YYYYMMDDHHMMSS 形式の繰り返し）を自動除去
-        const cleanedBase = base.replace(/-(?:19|20)\d{6,12}(?:-\d{6,14})*/g, '').replace(/[-_]+$/, '').trim();
-        if (cleanedBase && !/^[._\s]+$/.test(cleanedBase)) {
-          base = cleanedBase;
-        }
-
-        if (base && !/^[._\s]+$/.test(base)) {
-          safeFilename = `${base}.jpg`;
-        }
-      } catch (err) {
-        console.warn(`[FILENAME_DECODE_ERR] IP: ${clientIp} - ファイル名の復号失敗: ${err.message}`);
-      }
+    // 8. ファイル名の安全なサニタイズと決定（制御文字・方向制御文字・過去日時の除去）
+    const { filename: safeFilename, decodeError } = sanitizeUploadFilename(req.headers['x-image-filename']);
+    if (decodeError) {
+      console.warn(`[FILENAME_DECODE_ERR] IP: ${clientIp} - ファイル名の復号失敗: ${decodeError.message}`);
     }
 
     // 9. WordPress REST API への送信
@@ -469,10 +457,9 @@ const server = http.createServer((req, res) => {
       return handleWpUpload(req, res, clientIp);
     }
 
-    // 静的ファイル配信（完全許可リスト方式: HTML のみ許可、他はすべて404）
+    // 静的ファイル配信（完全許可リスト方式: 非公開ディレクトリのHTMLのみ許可、他はすべて404）
     if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-      const htmlFile = fs.existsSync(path.join(__dirname, 'template.html')) ? 'template.html' : 'index.html';
-      const indexPath = path.join(__dirname, htmlFile);
+      const indexPath = path.join(__dirname, 'api', '_private', 'template.html');
       fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) {
           res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });

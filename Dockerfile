@@ -7,7 +7,8 @@ WORKDIR /app
 # ファイルのコピー（.dockerignore により .env 等の秘密情報は除外されます）
 COPY package.json ./
 COPY server.js ./
-COPY template.html ./
+COPY api/_lib/ ./api/_lib/
+COPY api/_private/template.html ./api/_private/template.html
 
 # セキュリティのため、管理者(root)ではなく一般ユーザー(node)で実行
 USER node
